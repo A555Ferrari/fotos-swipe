@@ -1,10 +1,9 @@
 # Sample photos
 
-Real photos from Wikimedia Commons, all released as [CC0](https://creativecommons.org/publicdomain/zero/1.0/) (free to use). Scaled down for the demo. The names, dates and sizes shown in the app are made up, and the waterfall only pretends to be a video. Thanks to the photographers!
+Real photos from Wikimedia Commons, all released as [CC0](https://creativecommons.org/publicdomain/zero/1.0/) (free to use). Scaled down for the demo. The names, dates and sizes shown in the app are made up, and the picture of the clouds only pretends to be a video. Thanks to the photographers!
 
 | File | Photo | By |
 |---|---|---|
-| `EA1AC899` | [Tomato onion pizza](https://commons.wikimedia.org/wiki/File:Tomato_onion_pizza.jpg) | Swathi sri srinivasa raghavan |
 | `6EA0C218` | [Switzerland view from mountain top](https://commons.wikimedia.org/wiki/File:Switzerland_view_from_mountain_top.jpg) | Yourusernamewillbepublic2 |
 | `8B7CD7F1` | [Tabby cat with blue eyes-3336579](https://commons.wikimedia.org/wiki/File:Tabby_cat_with_blue_eyes-3336579.jpg) | AdinaVoicu |
 | `883B88E5` | [Orange sports classic car (Unsplash)](https://commons.wikimedia.org/wiki/File:Orange_sports_classic_car_(Unsplash).jpg) | Edward Bowden edwardbowden |
@@ -16,5 +15,4 @@ Real photos from Wikimedia Commons, all released as [CC0](https://creativecommon
 | `C5C1185B` | [Waterfall in forest](https://commons.wikimedia.org/wiki/File:Waterfall_in_forest.jpg) | Martin Eklund |
 | `F30E4D0A` | [Lake Mountain Landscape](https://commons.wikimedia.org/wiki/File:Lake_Mountain_Landscape.jpg) | Bonnie Moreland |
 | `FED77A54` | [Summer fog sunrise, Ehrenbach](https://commons.wikimedia.org/wiki/File:Summer_fog_sunrise,_Ehrenbach.jpg) | Gerda Arendt |
-| `55046DA5` | [Pizza 15](https://commons.wikimedia.org/wiki/File:Pizza_15.jpg) | Kurt Kaiser |
 | `8B95B822` | [View of a cloud from an airplane in 2026.08](https://commons.wikimedia.org/wiki/File:View_of_a_cloud_from_an_airplane_in_2026.08.jpg) | CAPTAIN RAJU |

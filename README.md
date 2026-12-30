@@ -10,7 +10,11 @@ Sort out your photos on the Mac by swiping. Left means delete, right means keep.
 
 I built it because my iCloud was full and I did not want to click through 1,300 photos one by one.
 
-![Swiping: a photo is dragged to the left](docs/swipe-en.png)
+| Left: delete | Right: keep |
+|---|---|
+| ![A photo is dragged to the left, it says Delete](docs/swipe-left-en.png) | ![A photo is dragged to the right, it says Keep](docs/swipe-right-en.png) |
+
+At the end you see everything you sorted out at a glance:
 
 ![Overview of all photos marked for deletion](docs/review-en.png)
 
@@ -61,7 +65,7 @@ Just want to look? `./demo.sh` opens it in the browser with the sample photos an
 
 ## How to use it
 
-1. **Open the app.** It loads your current photos. You can show only screenshots or videos and start with the largest.
+1. **Open the app.** It loads your current photos. You can [filter and sort](#filter-and-order) at the top left.
 2. **Swipe.** Two fingers on the trackpad, the mouse or the arrow keys. Arrow up takes back the last one. You can stop any time, everything is saved.
 3. **Click "Review deleted".** Here you see everything you sorted out. Click a picture to see it large and move on with the arrow keys. "Keep after all" brings it back.
 4. **Click "Done, copy list for your AI"** and paste it to your AI with Cmd+V.
@@ -69,6 +73,29 @@ Just want to look? `./demo.sh` opens it in the browser with the sample photos an
 6. **Empty "Recently Deleted"** in Photos. Only then is the space free.
 
 Next time you only see new photos. "Start over" shows all of them again.
+
+### Filter and order
+
+There are two menus at the top left. The first one sets what you want to see:
+
+| Filter | Shows |
+|---|---|
+| **Everything** | photos, videos and screenshots mixed |
+| **Screenshots only** | only screenshots, usually where most of the junk is |
+| **Videos only** | only videos, they take up the most space |
+| **Photos only** | normal photos without screenshots |
+
+The second one sets the order:
+
+| Order | What comes first |
+|---|---|
+| **Newest first** | the latest photo |
+| **Oldest first** | the oldest photo |
+| **Largest first** | whatever takes up the most space |
+
+**Tip:** iCloud full and not much time? Use "Videos only" and "Largest first", then "Screenshots only".
+
+You can switch at any time, your decisions stay. The number next to the menus ("3 of 12") is for the filter you picked. "To delete" at the top right and "Review deleted" always count everything together, no matter which filter is on.
 
 ## What your AI receives
 
@@ -90,7 +117,7 @@ What to do if you can run commands on my Mac:
 4. Delete: ... macOS asks for confirmation, I will confirm that myself.
 
 List for reference:
-- IMG_1024.HEIC (2026-12-10, 2.9 MB)
+- IMG_1024.HEIC (2026-12-10, 3.4 MB)
 - ...
 ```
 

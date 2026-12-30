@@ -10,7 +10,11 @@ Fotos auf dem Mac aussortieren, einfach mit Swipen. Links heisst löschen, recht
 
 Gebaut habe ich es, weil mein iCloud voll war und ich nicht 1300 Fotos einzeln durchklicken wollte.
 
-![Swipen: ein Foto wird nach links gezogen](docs/swipe-de.png)
+| Nach links: löschen | Nach rechts: behalten |
+|---|---|
+| ![Ein Foto wird nach links gezogen, darauf steht Löschen](docs/swipe-links-de.png) | ![Ein Foto wird nach rechts gezogen, darauf steht Behalten](docs/swipe-rechts-de.png) |
+
+Am Schluss siehst du alles Aussortierte nochmals auf einen Blick:
 
 ![Übersicht aller Fotos, die gelöscht werden sollen](docs/review-de.png)
 
@@ -61,7 +65,7 @@ Nur mal schauen? `./demo.sh` öffnet sie mit den Beispielfotos im Browser und l�
 
 ## So benutzt du es
 
-1. **App öffnen.** Sie lädt deine aktuellen Fotos. Du kannst nur Screenshots oder Videos zeigen und mit den grössten anfangen.
+1. **App öffnen.** Sie lädt deine aktuellen Fotos. Oben links kannst du [filtern und sortieren](#filter-und-reihenfolge).
 2. **Swipen.** Mit zwei Fingern auf dem Trackpad, mit der Maus oder den Pfeiltasten. Pfeil hoch nimmt das letzte zurück. Du kannst jederzeit aufhören, alles ist gespeichert.
 3. **„Gelöschte anschauen“ klicken.** Hier siehst du alles, was du aussortiert hast. Ein Klick zeigt das Bild gross, weiter geht es mit den Pfeiltasten. „Doch behalten“ holt es zurück.
 4. **„Fertig, Liste für deine KI kopieren“ klicken** und mit Cmd+V bei deiner KI einfügen.
@@ -69,6 +73,29 @@ Nur mal schauen? `./demo.sh` öffnet sie mit den Beispielfotos im Browser und l�
 6. **„Zuletzt gelöscht“ leeren** in der Fotos-App. Erst dann ist der Platz frei.
 
 Beim nächsten Mal siehst du nur neue Fotos. „Von vorne“ zeigt wieder alle.
+
+### Filter und Reihenfolge
+
+Oben links sind zwei Menüs. Mit dem ersten wählst du, was du sehen willst:
+
+| Filter | Zeigt |
+|---|---|
+| **Alles** | Fotos, Videos und Screenshots gemischt |
+| **Nur Screenshots** | nur Screenshots, da ist meistens am meisten Müll dabei |
+| **Nur Videos** | nur Videos, die brauchen am meisten Platz |
+| **Nur Fotos** | normale Fotos ohne Screenshots |
+
+Mit dem zweiten wählst du die Reihenfolge:
+
+| Reihenfolge | Zuerst kommt |
+|---|---|
+| **Neueste zuerst** | das neuste Foto |
+| **Älteste zuerst** | das älteste Foto |
+| **Grösste zuerst** | was am meisten Platz braucht |
+
+**Tipp:** iCloud voll und wenig Zeit? Nimm „Nur Videos“ und „Grösste zuerst“, danach „Nur Screenshots“.
+
+Du kannst jederzeit wechseln, deine Entscheidungen bleiben. Die Zahl neben den Menüs („3 von 12“) gilt für den gewählten Filter. „Zum Löschen“ oben rechts und „Gelöschte anschauen“ zählen immer alles zusammen, egal welcher Filter an ist.
 
 ## Was bei deiner KI ankommt
 
@@ -90,7 +117,7 @@ So gehst du vor, wenn du auf meinem Mac Befehle ausführen kannst:
 4. Löschen: ... macOS fragt nach, das bestätige ich selbst.
 
 Liste zur Übersicht:
-- IMG_1024.HEIC (10.12.2026, 2.9 MB)
+- IMG_1024.HEIC (10.12.2026, 3.4 MB)
 - ...
 ```
 

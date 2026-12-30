@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Fotos-Swipe</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{background:#141414;color:#eee;font:15px -apple-system,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header,footer{display:flex;gap:14px;align-items:center;padding:12px 20px;flex:none}
+header .r{margin-left:auto}footer{justify-content:center}
+button,select{font:inherit;color:#eee;background:#2a2a2a;border:1px solid #444;border-radius:8px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+button:hover{background:#383838}button:focus-visible{outline:2px solid #fff}
+.del{border-color:#e5534b;color:#ff8d86}.keep{border-color:#3fa45b;color:#7fdc99}
+.main{background:#eee;color:#111}.main:hover{background:#fff}
+#bar{height:3px;background:#2a2a2a;flex:none}#bar i{display:block;height:100%;width:0;background:#aaa}
+#info{text-align:center;color:#aaa;padding-top:8px;min-height:30px;flex:none}#info b{color:#eee;font-weight:500}
+#stage{flex:1;position:relative;min-height:0;touch-action:none}
+.card{position:absolute;inset:0 20px;display:flex;align-items:center;justify-content:center;cursor:grab;user-select:none;-webkit-user-select:none}
+.card img{max-width:100%;max-height:100%;min-height:55%;object-fit:contain;border-radius:10px;pointer-events:none}
+.tag{position:absolute;top:24px;font-size:28px;font-weight:700;padding:6px 16px;border-radius:8px;opacity:0;background:#141414dd}
+.tag.l{right:40px;color:#ff8d86;border:3px solid #e5534b}.tag.k{left:40px;color:#7fdc99;border:3px solid #3fa45b}
+#msg{position:absolute;inset:0;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;text-align:center;padding:20px}
+/* Overview: fixed heights on purpose. With aspect-ratio the rows collapsed in WebKit once the list was long and the pictures overlapped. */
+#review{flex:1;min-height:0;overflow-y:auto;padding:20px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.t{background:#1f1f1f;border-radius:10px;overflow:hidden}
+.pic{display:block;width:100%;height:190px;padding:0;border:0;border-radius:0;background:#0d0d0d;cursor:zoom-in}
+.pic img{display:block;width:100%;height:190px;object-fit:contain}
+.meta{height:34px;padding:10px 12px 0;font-size:13px;color:#aaa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t .b{display:block;width:calc(100% - 24px);margin:4px 12px 12px;padding:7px}
+.t.ret .pic,.t.ret .meta{opacity:.3}
+#zoom{position:fixed;inset:0;background:#0b0b0b;display:flex;flex-direction:column}
+#zoom .z{flex:1;min-height:0;position:relative}
+#zoom img{position:absolute;inset:16px;width:calc(100% - 32px);height:calc(100% - 32px);object-fit:contain}
+[hidden]{display:none!important}
+</style></head><body>
+<header><select id="filter"></select><select id="sort"></select><span id="count"></span><button id="neu"></button><span class="r" id="freed"></span><button id="mode"></button></header>
+<div id="bar"><i></i></div><div id="info"></div>
+<main id="stage"></main>
+<section id="review" hidden><div id="grid"></div></section>
+<footer id="f1"><button class="del" id="bd"></button><button id="bu"></button><button id="bo"></button><button class="keep" id="bk"></button></footer>
+<footer id="f2" hidden><button class="main" id="done"></button></footer>
+<div id="zoom" hidden><div class="z"><img alt=""></div><footer><button id="zp">←</button><span id="zi"></span><button id="zk"></button><button id="zn">→</button><button id="zc"></button></footer></div>
+<script>
+const lang=(new URLSearchParams(location.search).get('lang')||navigator.language).startsWith('de')?'de':'en';
+document.documentElement.lang=lang;
+const T={
+de:{filter:['Alles','Nur Screenshots','Nur Videos','Nur Fotos'],sort:['Neueste zuerst','Älteste zuerst','Grösste zuerst'],fl:'Auswahl',sl:'Reihenfolge',
+ of:'von',neu:'Von vorne',todel:'zum Löschen',back:'Weiter swipen',review:'Gelöschte anschauen',del:'Löschen',keep:'Behalten',undo:'Zurück',open:'In Fotos öffnen',
+ all:'Alles durch in dieser Auswahl. Schon entschiedene Fotos kommen nicht nochmal.',video:'Video',fav:'Favorit',none:'Noch nichts zum Löschen markiert.',
+ rescue:'Doch behalten',again:'Wieder löschen',done:'Fertig, Liste für deine KI kopieren',copied:'Kopiert. Jetzt bei deiner KI einfügen (Cmd+V)',nocopy:'Gespeichert, aber nicht kopiert. Nochmals klicken',
+ err:'Nicht gespeichert. Starte die App neu.',noopen:'Fotos liess sich nicht öffnen.',close:'Schliessen',
+ reset:'Alle bisherigen Entscheidungen zurücksetzen und wieder alle Fotos zeigen? Fotos werden dabei nicht gelöscht.'},
+en:{filter:['Everything','Screenshots only','Videos only','Photos only'],sort:['Newest first','Oldest first','Largest first'],fl:'Filter',sl:'Order',
+ of:'of',neu:'Start over',todel:'to delete',back:'Keep swiping',review:'Review deleted',del:'Delete',keep:'Keep',undo:'Undo',open:'Open in Photos',
+ all:'All done in this selection. Photos you already decided on do not come back.',video:'Video',fav:'Favorite',none:'Nothing marked for deletion yet.',
+ rescue:'Keep after all',again:'Delete again',done:'Done, copy list for your AI',copied:'Copied. Now paste it to your AI (Cmd+V)',nocopy:'Saved, but not copied. Click again',
+ err:'Not saved. Please restart the app.',noopen:'Could not open Photos.',close:'Close',
+ reset:'Reset all decisions and show every photo again? This does not delete any photos.'}}[lang];
+const $=q=>document.querySelector(q);
+let items=[],state={},hist=[],queue=[],card=null,x=0,busy=false,review=false,timer,shown=[],zi=-1;
+const mb=b=>!b?'0 MB':b>=1e9?(b/1e9).toFixed(1)+' GB':b>=1e6?Math.round(b/1e6)+' MB':Math.max(1,Math.round(b/1e3))+' KB';
+const day=(t,m)=>new Date(t*1000).toLocaleDateString(lang=='de'?'de-CH':'en-GB',{day:'numeric',month:m,year:'numeric'});
+const post=async(p,d)=>{const r=await fetch(p,{method:'POST',headers:{'X-Swipe':'1'},body:JSON.stringify(d||{})});if(!r.ok)throw 0;return r.json()};
+const dels=()=>items.filter(i=>state[i.id]=='loeschen');
+const pool=()=>{const f=$('#filter').value;return items.filter(i=>f=='all'||(f=='shot'?i.shot:f=='video'?i.video:!i.video&&!i.shot))};
+
+// Labels
+[['all','shot','video','photo'],['new','old','big']].forEach((v,n)=>{const s=$(n?'#sort':'#filter');s.setAttribute('aria-label',n?T.sl:T.fl);v.forEach((k,i)=>s.add(new Option((n?T.sort:T.filter)[i],k)))});
+$('#neu').textContent=T.neu;$('#bd').textContent='← '+T.del;$('#bu').textContent='↑ '+T.undo;$('#bo').textContent=T.open;$('#bk').textContent=T.keep+' →';$('#zc').textContent=T.close;
+
+// Swiping
+function build(){const s=$('#sort').value;queue=pool().filter(i=>!state[i.id]).sort((a,b)=>s=='big'?b.size-a.size:s=='old'?a.t-b.t:b.t-a.t);show()}
+function heads(){
+ const p=pool(),d=p.filter(i=>state[i.id]).length,l=dels();
+ $('#count').textContent=`${d} ${T.of} ${p.length}`;$('#bar i').style.width=(p.length?d/p.length*100:0)+'%';
+ $('#freed').textContent=`${l.length} ${T.todel}, ${mb(l.reduce((a,i)=>a+i.size,0))}`;$('#mode').textContent=review?T.back:T.review}
+function show(){
+ clearInterval(timer);heads();x=0;busy=false;card=null;
+ const st=$('#stage'),i=queue[0];st.innerHTML='';
+ if(!i){$('#info').textContent='';st.innerHTML='<div id="msg"><div></div><button class="main"></button></div>';st.querySelector('#msg div').textContent=T.all;const b=st.querySelector('button');b.textContent=T.review;b.onclick=()=>setMode(true);return}
+ card=document.createElement('div');card.className='card';card.innerHTML='<img alt=""><div class="tag l"></div><div class="tag k"></div>';
+ card.querySelector('.l').textContent=T.del;card.querySelector('.k').textContent=T.keep;
+ const im=card.querySelector('img');im.src='/img/'+i.img;st.append(card);
+ const s=Math.round(i.dur),b=document.createElement('b');b.textContent=day(i.t,'long');
+ $('#info').replaceChildren(b,', '+mb(i.size)+(i.video?`, ${T.video} ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'')+(i.fav?', '+T.fav:''));
+ if(i.frames.length>1){let n=0;i.frames.forEach(f=>new Image().src='/img/'+f);timer=setInterval(()=>im.src='/img/'+i.frames[n++%i.frames.length],700)}
+ queue.slice(1,6).forEach(q=>new Image().src='/img/'+q.img)}
+function move(v,anim){
+ x=v;if(!card)return;
+ card.style.transition=anim?'transform .18s ease-out':'none';card.style.transform=`translateX(${v}px) rotate(${v/60}deg)`;
+ card.querySelector('.l').style.opacity=Math.min(1,Math.max(0,-v/130));card.querySelector('.k').style.opacity=Math.min(1,Math.max(0,v/130))}
+async function act(a){
+ if(busy||!card||review)return;busy=true;const i=queue[0];move((a=='loeschen'?-1:1)*innerWidth*1.1,true);
+ try{await Promise.all([post('/aktion',{id:i.id,aktion:a}),new Promise(r=>setTimeout(r,170))])}catch(e){busy=false;move(0,true);return alert(T.err)}
+ state[i.id]=a;hist.push(i);queue.shift();show()}
+async function undo(){
+ if(busy||review||!hist.length)return;const i=hist.at(-1);
+ try{await post('/aktion',{id:i.id,aktion:'zurueck'})}catch(e){return alert(T.err)}
+ hist.pop();delete state[i.id];queue=queue.filter(q=>q.id!=i.id);queue.unshift(i);show()}
+
+// Overview of everything marked for deletion
+function label(i,t,b){const r=state[i.id]=='behalten';t.classList.toggle('ret',r);b.textContent=r?T.again:T.rescue}
+async function flip(i){
+ const a=state[i.id]=='loeschen'?'behalten':'loeschen';
+ try{await post('/aktion',{id:i.id,aktion:a})}catch(_){return alert(T.err)}
+ state[i.id]=a;const n=shown.indexOf(i),t=$('#grid').children[n];label(i,t,t.querySelector('.b'));$('#done').textContent=T.done;heads();if(!$('#zoom').hidden)zoom(zi)}
+function setMode(r){
+ review=r;$('#stage').hidden=$('#info').hidden=$('#f1').hidden=r;$('#review').hidden=$('#f2').hidden=!r;$('#filter').disabled=$('#sort').disabled=r;
+ if(!r)return build();
+ clearInterval(timer);heads();$('#done').textContent=T.done;const g=$('#grid');g.innerHTML='';
+ shown=dels().sort((a,b)=>b.t-a.t);if(!shown.length)g.textContent=T.none;
+ shown.forEach((i,n)=>{
+  const t=document.createElement('div');t.className='t';t.innerHTML='<button class="pic"><img loading="lazy" alt=""></button><div class="meta"></div><button class="b"></button>';
+  t.querySelector('img').src='/img/'+i.img;t.querySelector('.meta').textContent=(i.video?T.video+', ':'')+day(i.t,'short')+', '+mb(i.size);
+  t.querySelector('.pic').onclick=()=>zoom(n);const b=t.querySelector('.b');b.onclick=()=>flip(i);label(i,t,b);g.append(t)})}
+function zoom(n){
+ if(n<0||n>=shown.length)return;zi=n;const i=shown[n];$('#zoom').hidden=false;$('#zoom img').src='/img/'+i.img;
+ $('#zi').textContent=`${n+1} ${T.of} ${shown.length}, ${day(i.t,'short')}, ${mb(i.size)}`;$('#zk').textContent=state[i.id]=='behalten'?T.again:T.rescue;$('#zp').disabled=!n;$('#zn').disabled=n==shown.length-1}
+const unzoom=()=>$('#zoom').hidden=true;
+$('#zp').onclick=()=>zoom(zi-1);$('#zn').onclick=()=>zoom(zi+1);$('#zk').onclick=()=>flip(shown[zi]);$('#zc').onclick=unzoom;$('#zoom img').onclick=unzoom;
+
+// Buttons, keys, mouse, trackpad
+$('#mode').onclick=()=>setMode(!review);
+$('#filter').onchange=$('#sort').onchange=e=>{e.target.blur();build()};
+$('#bd').onclick=()=>act('loeschen');$('#bk').onclick=()=>act('behalten');$('#bu').onclick=undo;
+$('#bo').onclick=()=>queue[0]&&post('/oeffnen',{id:queue[0].id}).catch(()=>alert(T.noopen));
+$('#neu').onclick=async()=>{if(!confirm(T.reset))return;try{await post('/neu')}catch(_){return alert(T.err)}state={};hist=[];setMode(false)};
+$('#done').onclick=async e=>{if(!dels().length)return alert(T.none);try{const r=await post('/fertig',{lang});e.target.textContent=r.kopiert?T.copied:T.nocopy}catch(_){alert(T.err)}};
+addEventListener('keydown',e=>{
+ const k=e.key;
+ if(!$('#zoom').hidden){if(k=='Escape')unzoom();else if(k=='ArrowLeft')zoom(zi-1);else if(k=='ArrowRight')zoom(zi+1);else return;return e.preventDefault()}
+ if(e.repeat||review)return;
+ if(k=='ArrowLeft')act('loeschen');else if(k=='ArrowRight')act('behalten');else if(k=='ArrowUp')undo();else return;e.preventDefault()});
+let drag=null;const st=$('#stage');
+st.onpointerdown=e=>{if(card&&!busy&&e.target.closest('.card')){drag=e.clientX;st.setPointerCapture(e.pointerId)}};
+st.onpointermove=e=>{if(drag!=null)move(e.clientX-drag)};
+st.onpointerup=st.onpointercancel=e=>{if(drag==null)return;drag=null;e.type=='pointerup'&&Math.abs(x)>130?act(x<0?'loeschen':'behalten'):move(0,true)};
+let lock=false,last=0,quiet; // one trackpad swipe = one photo, the momentum afterwards is ignored
+st.addEventListener('wheel',e=>{
+ e.preventDefault();const v=Math.abs(e.deltaX);clearTimeout(quiet);
+ quiet=setTimeout(()=>{lock=false;last=0;if(!busy&&drag==null)move(0,true)},110);
+ if(lock){if(v>last*1.6&&v>14&&!busy)lock=false;else{last=v;return}}
+ last=v;if(busy||!card||v<Math.abs(e.deltaY))return;
+ move(x-e.deltaX);if(Math.abs(x)>160){lock=true;act(x<0?'loeschen':'behalten')}},{passive:false});
+fetch('/daten').then(r=>r.json()).then(d=>{items=d.items;state=d.state;build()});
+</script></body></html>

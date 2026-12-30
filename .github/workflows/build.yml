@@ -1,0 +1,12 @@
+name: build
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/test_server.py
+      - run: ./install.sh --build build
+      - run: codesign --verify --verbose build/Fotos-Swipe.app
